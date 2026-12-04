@@ -961,6 +961,7 @@ namespace GungeonOnline.Dev
             try { LookCheck.Tick(); } catch (System.Exception e) { Plugin.Log.LogInfo("LOOKCHECK error " + e.Message); }
             try { RatPunchTest.Tick(); } catch (System.Exception e) { Plugin.Log.LogInfo("RATTEST error " + e); }
             try { BossTour.Tick(); } catch (System.Exception e) { Plugin.Log.LogInfo("BOSSTOUR error " + e); }
+            try { MasterTest.Tick(); } catch (System.Exception e) { Plugin.Log.LogInfo("MASTERTEST error " + e); }
             try { BossKill(); } catch (System.Exception e) { Plugin.Log.LogInfo("Harness: boss kill error " + e.Message); }
             try { DeathButton(); } catch (System.Exception e) { Plugin.Log.LogInfo("Harness: death button error " + e); }
             try { PedestalTake(); } catch (System.Exception e) { Plugin.Log.LogInfo("Harness: pedestal take error " + e.Message); }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.22
+
+- Fixed Master Rounds online: a hit your friend's game blocked (while they could not be hurt) still counted on the host and cost the boss's Master Round. Now only real hits count. As in normal co-op, the room gives one Master Round when nobody in it took a hit. Thanks to Krimson for asking about it.
+
 ## 1.2.21
 
 - Fixed the Resourceful Rat's Punch-Out online: after the Metal Gear Rat went down, friends were left on a white screen without controls. Friends now get their own Punch-Out against the Rat, then play on as normal. Keys and loot come from the host's fight, so nothing is doubled. Thanks to Krimson for asking about it.

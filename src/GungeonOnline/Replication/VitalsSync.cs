@@ -50,7 +50,14 @@ namespace GungeonOnline.Replication
             h.Patch(AccessTools.Method(typeof(HealthHaver), nameof(HealthHaver.ApplyDamage)),
                 prefix: new HarmonyMethod(typeof(VitalsSync), nameof(DamagePrefix)),
                 postfix: new HarmonyMethod(typeof(VitalsSync), nameof(DamagePostfix)));
+            h.Patch(AccessTools.Method(typeof(PlayerController), "Damaged"), prefix: new HarmonyMethod(typeof(VitalsSync), nameof(LandedPrefix)));
         }
+
+        /// <summary>Master Rounds: only hits that really landed are sent (a blocked one counted as a hit on the host and
+        /// cost the Master Round). Off in tests with GO_NO_MASTER_FIX=1.</summary>
+        static readonly bool MasterFixOff = Dev.DevEnv.IsHarness && System.Environment.GetEnvironmentVariable("GO_NO_MASTER_FIX") == "1";
+        static bool landed;
+        static void LandedPrefix(PlayerController __instance) { if (__instance == PlayerSlots.Local) landed = true; }
 
         void Awake() { Instance = this; }
 
@@ -74,6 +81,7 @@ namespace GungeonOnline.Replication
         {
             if (!NetSession.Active || scope || __instance == null) return true;
             var p = __instance.GetComponent<PlayerController>();
+            if (p != null && p == PlayerSlots.Local) landed = false;
             return p == null || !PlayerSlots.IsRemote(p);
         }
 
@@ -125,6 +133,8 @@ namespace GungeonOnline.Replication
             if (!IsClient || scope || Instance == null || __instance == null) return;
             var p = __instance.GetComponent<PlayerController>();
             if (p == null || p != PlayerSlots.Local) return;
+            if (!landed && !MasterFixOff) return;
+            landed = false;
             Instance.hurtSeq++;
             var w = Instance.w;
             w.Reset(); w.U8(EvHurt); w.U32(Instance.hurtSeq);
@@ -336,6 +346,13 @@ namespace GungeonOnline.Replication
                     try { p.healthHaver.ApplyDamage(dmg, dir, "remote", CoreDamageTypes.None, DamageCategory.Normal, true); }
                     catch (System.Exception e) { if (!itemErrorLogged) { itemErrorLogged = true; Plugin.Log.LogWarning("Vitals: an item's hit reaction failed on a copy: " + e.Message); } }
                     if (Game.RunSync.CloneInProgress) return;
+                    // The friend was hit: that costs the room's Master Round even when this copy could not be hit.
+                    if (!MasterFixOff)
+                    {
+                        p.HasTakenDamageThisRun = true;
+                        p.HasTakenDamageThisFloor = true;
+                        if (p.CurrentRoom != null) p.CurrentRoom.PlayerHasTakenDamageInThisRoom = true;
+                    }
                     p.healthHaver.ForceSetCurrentHealth(hpAfter);
                     p.healthHaver.Armor = armorAfter;
                     // The owner saw this hit kill; if this copy's own checks (i-frames, invulnerability) skipped the
