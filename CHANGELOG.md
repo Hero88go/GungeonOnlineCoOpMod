@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.21
+
+- Fixed the Resourceful Rat's Punch-Out online: after the Metal Gear Rat went down, friends were left on a white screen without controls. Friends now get their own Punch-Out against the Rat, then play on as normal. Keys and loot come from the host's fight, so nothing is doubled. Thanks to Krimson for asking about it.
+
 ## 1.2.20
 
 - Better hit feedback for friends: when your shot hits an enemy, it now flashes white on your screen right away. Before, a friend only saw the flash after the host's game confirmed the hit (a moment later), and sometimes not at all. The host still decides the damage. Thanks to LenoPlanet for the suggestion.
