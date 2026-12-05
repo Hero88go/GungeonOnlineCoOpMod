@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.23
+
+- Rainbow runs online: fixed an error on a friend's game when the other rainbow chest items vanish after someone takes one. As in normal co-op, each floor has one rainbow chest for the whole team: one item for everyone, the rest vanish. Thanks to Krimson for asking about it.
+
 ## 1.2.22
 
 - Fixed Master Rounds online: a hit your friend's game blocked (while they could not be hurt) still counted on the host and cost the boss's Master Round. Now only real hits count. As in normal co-op, the room gives one Master Round when nobody in it took a hit. Thanks to Krimson for asking about it.

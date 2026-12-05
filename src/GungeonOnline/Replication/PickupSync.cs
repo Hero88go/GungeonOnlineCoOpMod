@@ -80,7 +80,17 @@ namespace GungeonOnline.Replication
                 postfix: new HarmonyMethod(typeof(PickupSync), nameof(CoopChestsPostfix)));
             h.Patch(AccessTools.Method(typeof(PickupObject), "ShouldBeTakenByRat"),
                 prefix: new HarmonyMethod(typeof(PickupSync), nameof(RatTheftPrefix)));
+            var rainbowLoop = AccessTools.EnumeratorMoveNext(AccessTools.Method(c, "HandleRainbowRunLootProcessing"));
+            if (rainbowLoop != null) h.Patch(rainbowLoop, finalizer: new HarmonyMethod(typeof(PickupSync), nameof(RainbowLootFinalizer)));
             Plugin.Log.LogInfo($"PickupSync: patched {n} pickup types");
+        }
+
+        /// <summary>Rainbow runs on a friend's PC: the host removes the other rainbow items as the friend's own game
+        /// clears them, and the game's loop then hit a removed item. The host's chest decides; stop the copy quietly.</summary>
+        static System.Exception RainbowLootFinalizer(System.Exception __exception, ref bool __result)
+        {
+            if (__exception is System.NullReferenceException && IsClient) { __result = false; return null; }
+            return __exception;
         }
 
         void Awake() { Instance = this; }
