@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.24
+
+- Mac, Linux and Windows players can now play together. The mod compared the game's files, and the Mac and Linux copies of Enter the Gungeon are different builds from the Windows one, so joining always failed with "game version is different" even on the same game version. Now the game's version number decides. Everyone still needs the same mod version. Thanks to Krimson for the report.
+
 ## 1.2.23
 
 - Rainbow runs online: fixed an error on a friend's game when the other rainbow chest items vanish after someone takes one. As in normal co-op, each floor has one rainbow chest for the whole team: one item for everyone, the rest vanish. Thanks to Krimson for asking about it.

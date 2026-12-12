@@ -98,6 +98,22 @@ namespace GungeonOnline.Session
             }
         }
 
+        /// <summary>What the handshake compares: the game file's hash plus the game's own version number. Mac, Linux
+        /// and Windows builds of the same game version have different files (separate builds), so the version
+        /// number decides when the hashes differ (Krimson, 12-12: a Mac friend could never join).</summary>
+        public static string GameId
+        {
+            get
+            {
+                string v = "";
+                try { v = VersionManager.UniqueVersionNumber ?? ""; } catch { }
+                // Harness: GO_FAKE_GUEST_BUILD=1 makes a joining test game present another build's file (a Mac copy).
+                if (Dev.DevEnv.IsHarness && Dev.DevEnv.Auto != null && Dev.DevEnv.Auto.StartsWith("join") && Environment.GetEnvironmentVariable("GO_FAKE_GUEST_BUILD") == "1")
+                    return "0123456789ABCDEF0123456789ABCDEF|" + v;
+                return GameHash + "|" + v;
+            }
+        }
+
         public static double Now => Net.Clock.Now;
 
         void Awake()
@@ -110,7 +126,7 @@ namespace GungeonOnline.Session
         /// <summary>Listen on a channel. Several listeners may share one (the lobby and the peer lanes both use Lobby).</summary>
         public void On(Channel ch, Action<Connection, byte[], Delivery> h) => handlers[ch] = handlers.TryGetValue(ch, out var prev) ? prev + h : h;
 
-        Handshake MakeHandshake() => new Handshake { ModVersion = Plugin.Version, GameHash = GameHash, PlayerName = NetConfig.PlayerName.Value, PlayerId = NetConfig.PlayerId.Value };
+        Handshake MakeHandshake() => new Handshake { ModVersion = Plugin.Version, GameHash = GameId, PlayerName = NetConfig.PlayerName.Value, PlayerId = NetConfig.PlayerId.Value };
 
         /// <summary>Host: player id -> slot, so a returning player (drop, crash) gets their own spot and character back.</summary>
         public readonly Dictionary<string, int> KnownPlayers = new Dictionary<string, int>();

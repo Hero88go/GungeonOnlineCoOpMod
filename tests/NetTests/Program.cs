@@ -94,6 +94,32 @@ static class Program
         client.Dispose(); host.Dispose();
     }
 
+    static void GameBuilds()
+    {
+        Check(Handshake.SameGame("winhash|2.1.9", "machash|2.1.9"), "Mac and Windows builds of one game version match");
+        Check(!Handshake.SameGame("winhash|2.1.9", "machash|2.1.8"), "different game versions do not match");
+        Check(!Handshake.SameGame("winhash|", "machash|"), "no version number: the files must match");
+        Check(Handshake.SameGame("same|2.1.9", "same|"), "same file matches");
+        // Over the wire: a Mac guest joins a Windows host.
+        var host = new NetNode(Sock(0, 0, 0, 1), true, 2, Hs("1.0", "winhash|2.1.9"));
+        var client = new NetNode(Sock(0, 0, 0, 2), false, 2, Hs("1.0", "machash|2.1.9"));
+        bool ok = false; string reason = null;
+        client.Connected += c => ok = true;
+        client.Rejected += r => reason = r;
+        client.Connect(new IPEndPoint(IPAddress.Loopback, Port(host.Socket)), Now());
+        Run(() => ok || reason != null, 5, host, client);
+        Check(ok, "Mac guest joins Windows host: " + reason);
+        client.Dispose(); host.Dispose();
+        host = new NetNode(Sock(0, 0, 0, 3), true, 2, Hs("1.0", "winhash|2.1.9"));
+        client = new NetNode(Sock(0, 0, 0, 4), false, 2, Hs("1.0", "oldhash|2.1.8"));
+        reason = null;
+        client.Rejected += r => reason = r;
+        client.Connect(new IPEndPoint(IPAddress.Loopback, Port(host.Socket)), Now());
+        Run(() => reason != null, 5, host, client);
+        Check(reason != null && reason.Contains("game version"), "older game version still turned away: " + reason);
+        client.Dispose(); host.Dispose();
+    }
+
     static void Full()
     {
         var host = new NetNode(Sock(0, 0, 0, 1), true, 2, Hs());
@@ -294,6 +320,7 @@ static class Program
         Reliability(80, 20, 5);
         Reliability(150, 40, 15);
         Mismatch();
+        GameBuilds();
         Full();
         FourPlayers();
         Timeout();

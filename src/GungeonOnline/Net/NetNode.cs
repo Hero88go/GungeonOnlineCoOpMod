@@ -8,6 +8,17 @@ namespace GungeonOnline.Net
     public sealed class Handshake
     {
         public const ushort ProtocolVersion = 4;
+
+        /// <summary>Same game: the same game file, or (a Mac, Linux and Windows build of one game) the same game
+        /// version number. Ids are "hash|version"; a version alone never matches an empty one.</summary>
+        public static bool SameGame(string a, string b)
+        {
+            if (a == b) return true;
+            string Hash(string s) { int i = s.IndexOf('|'); return i < 0 ? s : s.Substring(0, i); }
+            string Ver(string s) { int i = s.IndexOf('|'); return i < 0 ? "" : s.Substring(i + 1); }
+            if (Hash(a) == Hash(b)) return true;
+            return Ver(a).Length > 0 && Ver(a) == Ver(b);
+        }
         public string ModVersion = "";
         public string GameHash = "";
         public string PlayerName = "";
@@ -194,7 +205,7 @@ namespace GungeonOnline.Net
             string reason = null;
             if (proto != Handshake.ProtocolVersion) reason = $"Your friend has a different version of the mod. Both of you need the same version.";
             else if (mod != Local.ModVersion) reason = $"Different mod versions (host {Local.ModVersion}, you {mod}). Both of you need the same version.";
-            else if (hash != Local.GameHash) reason = "Your game version is different from the host's. Update the game on both PCs.";
+            else if (!Handshake.SameGame(hash, Local.GameHash)) reason = "Your game version is different from the host's. Update the game on both PCs.";
             int slot = -1;
             if (reason == null)
             {
